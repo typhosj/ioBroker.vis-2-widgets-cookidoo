@@ -19,6 +19,8 @@ export interface RecipeDialogProps {
     recipe: Recipe;
     /** Day of the week plan it was opened from; offers to remove it there. */
     date?: string;
+    /** Do not offer the shopping list. */
+    hideAddToList?: boolean;
     /** Called to close it. */
     onClose: () => void;
 }
@@ -105,12 +107,14 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                 >
                     {t('plan')}
                 </Button>
-                <Button
-                    disabled={locked}
-                    onClick={() => void act('shoppingList.addRecipe', {}, t('addedToList'))}
-                >
-                    {t('addToList')}
-                </Button>
+                {props.hideAddToList ? null : (
+                    <Button
+                        disabled={locked}
+                        onClick={() => void act('shoppingList.addRecipe', {}, t('addedToList'))}
+                    >
+                        {t('addToList')}
+                    </Button>
+                )}
                 {date ? (
                     <Button
                         disabled={locked}

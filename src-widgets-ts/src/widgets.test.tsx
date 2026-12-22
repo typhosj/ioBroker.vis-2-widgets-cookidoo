@@ -52,6 +52,66 @@ describe('widget info', () => {
         expect(lookOf({ palette })).toMatchObject({ dark: true, paper: '#123', accent: '#4c8c5c', text: '#ffffff' });
         expect(lookOf(undefined)).toMatchObject({ dark: false, paper: '#ffffff' });
     });
+
+    it('prefers the colours of the widget and derives the others from them', () => {
+        const colors = { background: '#3b4963', text: '#eef6fb', accent: '#55b8d8' };
+        expect(lookOf({ palette: { mode: 'light' } }, colors)).toEqual({
+            dark: true,
+            paper: 'rgb(59, 73, 99)',
+            text: 'rgb(238, 246, 251)',
+            muted: 'rgba(238, 246, 251, 0.75)',
+            accent: 'rgb(85, 184, 216)',
+            onAccent: '#212121',
+            border: 'rgba(238, 246, 251, 0.3)',
+            error: '#ffb4ab',
+        });
+        // Text that can be read on the background, without a text colour.
+        expect(lookOf(undefined, { background: '#000' }).text).toBe('rgb(255, 255, 255)');
+        expect(lookOf({ palette: { mode: 'dark' } }, { background: 'rgb(255, 255, 255)' })).toMatchObject({
+            dark: false,
+            text: 'rgb(33, 33, 33)',
+        });
+        expect(lookOf(undefined, { accent: '#003643' }).onAccent).toBe('#ffffff');
+    });
+
+    it('takes a colour without its transparency and ignores what is none', () => {
+        // The dialog uses the background too and would be see-through.
+        for (const value of ['#11223300', '#1230', 'rgba(17, 34, 51, 0.5)', ' #112233 ', '#123']) {
+            expect(lookOf(undefined, { background: value }).paper, value).toBe('rgb(17, 34, 51)');
+        }
+        for (const bad of [
+            undefined,
+            null,
+            '',
+            5,
+            {},
+            'red',
+            'transparent',
+            '#12',
+            '#12345',
+            '#gggggg',
+            'rgb(1, 2)',
+            'rgb(300, 0, 0)',
+        ]) {
+            expect(lookOf(undefined, { background: bad, text: bad, accent: bad }), JSON.stringify(bad)).toEqual(
+                lookOf(undefined),
+            );
+        }
+    });
+
+    it('offers the colours in every widget', () => {
+        for (const widget of WIDGETS) {
+            const fields = widget.getWidgetInfo().visAttrs.flatMap(group => group.fields ?? []) as {
+                name: string;
+                type?: string;
+            }[];
+            expect(fields.filter(field => field.type === 'color').map(field => field.name)).toEqual([
+                'colorBackground',
+                'colorText',
+                'colorAccent',
+            ]);
+        }
+    });
 });
 
 describe('translations', () => {

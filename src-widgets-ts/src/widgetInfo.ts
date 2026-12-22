@@ -1,6 +1,7 @@
 import type { RxWidgetInfo, RxWidgetInfoAttributesField } from '@iobroker/types-vis-2';
 
 import { I18N_PREFIX } from './i18n';
+import type { Colors } from './Kitchen';
 
 const label = (key: string): string => `${I18N_PREFIX}${key}`;
 const SET_COLOR = '#4c8c5c';
@@ -49,6 +50,25 @@ export const checkbox = (name: string, def: boolean): RxWidgetInfoAttributesFiel
     default: def,
 });
 
+const color = (name: string): RxWidgetInfoAttributesField => ({
+    name,
+    label: label(name),
+    tooltip: label('color_help'),
+    type: 'color',
+});
+
+/**
+ * The colour attributes every widget has.
+ *
+ * @param data Attributes of the widget
+ * @returns The colours, unchecked
+ */
+export const colorsOf = (data: Record<string, unknown>): Colors => ({
+    background: data.colorBackground,
+    text: data.colorText,
+    accent: data.colorAccent,
+});
+
 /** The appliance of the cooking widget. */
 export const applianceField: RxWidgetInfoAttributesField = {
     name: 'appliance',
@@ -88,6 +108,9 @@ export function createInfo(id: TemplateId, fields: RxWidgetInfoAttributesField[]
                         default: 'cookidoo.0',
                     },
                     ...fields,
+                    color('colorBackground'),
+                    color('colorText'),
+                    color('colorAccent'),
                 ],
             },
         ],

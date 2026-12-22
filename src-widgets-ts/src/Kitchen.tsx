@@ -26,21 +26,71 @@ export interface Look {
     error: string;
 }
 
+/** Colour attributes of a widget, raw as saved. */
+export interface Colors {
+    /** Background of widget and dialog. */
+    background?: unknown;
+    /** Text. */
+    text?: unknown;
+    /** Buttons and highlights. */
+    accent?: unknown;
+}
+
+type Rgb = readonly [number, number, number];
+
 /**
- * Takes the colours out of the theme that vis-2 hands to its widgets.
+ * Reads a colour attribute. Transparency is dropped: the dialog has the same background and would be see-through.
+ *
+ * @param value `#rgb`, `#rrggbb`, both also with alpha, `rgb()` or `rgba()`
+ * @returns Red, green and blue, or null for anything else
+ */
+function parseColor(value: unknown): Rgb | null {
+    if (typeof value !== 'string') {
+        return null;
+    }
+    const text = value.trim();
+    const short = /^#([\da-f])([\da-f])([\da-f])[\da-f]?$/i.exec(text);
+    const long = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})(?:[\da-f]{2})?$/i.exec(text);
+    const decimal = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*[\d.]+%?\s*)?\)$/i.exec(text);
+    const [, ...parts] = short ?? long ?? decimal ?? [];
+    const rgb = parts.map(part => (decimal ? Number(part) : parseInt(short ? part + part : part, 16)));
+    return rgb.length === 3 && rgb.every(part => part <= 255) ? [rgb[0], rgb[1], rgb[2]] : null;
+}
+
+/**
+ * Whether white text is easier to read on a colour than black text (relative luminance of WCAG 2).
+ *
+ * @param rgb The colour
+ * @returns True for a dark colour
+ */
+function isDark(rgb: Rgb): boolean {
+    const [red, green, blue] = rgb.map(part => {
+        const share = part / 255;
+        return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue < 0.18;
+}
+
+/**
+ * Takes the colours out of the theme that vis-2 hands to its widgets. Colours set in the widget win, and those that
+ * go with them are derived.
  *
  * @param theme `context.theme`
+ * @param colors Colour attributes of the widget
  * @returns The colours, with a fallback for each
  */
-export function lookOf(theme: unknown): Look {
+export function lookOf(theme: unknown, colors: Colors = {}): Look {
     const palette = isRecord(theme) && isRecord(theme.palette) ? theme.palette : {};
     const color = (group: string, name: string, def: string): string => {
         const set = palette[group];
         const value = isRecord(set) ? set[name] : undefined;
         return typeof value === 'string' && value ? value : def;
     };
-    const dark = palette.mode === 'dark';
-    return {
+    const background = parseColor(colors.background);
+    const accent = parseColor(colors.accent);
+    const dark = background ? isDark(background) : palette.mode === 'dark';
+    const ink = parseColor(colors.text) ?? (background ? (dark ? [255, 255, 255] : [33, 33, 33]) : null);
+    const look = {
         dark,
         paper: color('background', 'paper', dark ? '#1e1e1e' : '#ffffff'),
         text: color('text', 'primary', dark ? '#ffffff' : '#212121'),
@@ -50,6 +100,20 @@ export function lookOf(theme: unknown): Look {
         border: typeof palette.divider === 'string' ? palette.divider : dark ? '#444444' : '#dddddd',
         error: color('error', 'main', '#d32f2f'),
     };
+    if (background) {
+        look.paper = `rgb(${background.join(', ')})`;
+        look.error = dark ? '#ffb4ab' : '#b3261e';
+    }
+    if (ink) {
+        look.text = `rgb(${ink.join(', ')})`;
+        look.muted = `rgba(${ink.join(', ')}, 0.75)`;
+        look.border = `rgba(${ink.join(', ')}, 0.3)`;
+    }
+    if (accent) {
+        look.accent = `rgb(${accent.join(', ')})`;
+        look.onAccent = isDark(accent) ? '#ffffff' : '#212121';
+    }
+    return look;
 }
 
 /** What every part of a widget needs. */
@@ -93,6 +157,8 @@ export interface KitchenProps {
     language: string;
     /** `context.theme` of vis-2. */
     theme?: unknown;
+    /** Colour attributes of the widget. */
+    colors?: Colors;
     /** The vis-2 editor is open. */
     editMode: boolean;
     /** Content of the widget. */
@@ -108,7 +174,8 @@ export interface KitchenProps {
 export function Kitchen(props: KitchenProps): React.JSX.Element {
     const { socket, instance, language, theme, editMode } = props;
     const { online, epoch } = useLink(socket, instance);
-    const look = useMemo(() => lookOf(theme), [theme]);
+    const { background, text, accent } = props.colors ?? {};
+    const look = useMemo(() => lookOf(theme, { background, text, accent }), [theme, background, text, accent]);
     const canAct = online === true && !editMode;
     const [hidden, setHidden] = useState(false);
     const context = useMemo(

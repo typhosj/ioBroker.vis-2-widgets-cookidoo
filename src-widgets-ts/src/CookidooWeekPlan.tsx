@@ -10,7 +10,7 @@ import { useMissing, useNow, useStates } from './lib/hooks';
 import { RecipeDialog } from './RecipeDialog';
 import { RecipeTile } from './RecipeTile';
 import { sampleWeek } from './sample';
-import { createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
+import { colorsOf, createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
 
 /** Narrower than this, the days stand below each other. */
 const NARROW_PX = 480;
@@ -32,9 +32,10 @@ export function columnsFor(width: number): number {
  *
  * @param props Settings
  * @param props.hidePast Leave out the days before today
+ * @param props.hideAddToList Do not offer the shopping list in the recipe dialog
  * @returns The plan
  */
-export function WeekPlan(props: { hidePast: boolean }): React.JSX.Element {
+export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }): React.JSX.Element {
     const { socket, instance, language, look, editMode, epoch } = useKitchen();
     const id = `${instance}.calendar.week`;
     const state = useStates(socket, [id])[id];
@@ -131,6 +132,7 @@ export function WeekPlan(props: { hidePast: boolean }): React.JSX.Element {
                 <RecipeDialog
                     recipe={open.recipe}
                     date={open.date}
+                    hideAddToList={props.hideAddToList}
                     onClose={() => setOpen(null)}
                 />
             ) : null}
@@ -144,7 +146,7 @@ const Base: typeof VisRxWidget<Record<string, unknown>> = window.visRxWidget;
 export default class CookidooWeekPlan extends Base {
     /** Attributes and name of the widget in the vis-2 editor. */
     static getWidgetInfo(): RxWidgetInfo {
-        return createInfo('tplVis2CookidooWeekPlan', [checkbox('hidePast', false)]);
+        return createInfo('tplVis2CookidooWeekPlan', [checkbox('hidePast', false), checkbox('hideAddToList', false)]);
     }
 
     /** Instance access to the static widget info, which vis-2 calls. */
@@ -166,9 +168,13 @@ export default class CookidooWeekPlan extends Base {
                 instance={instanceOf(data.instance)}
                 language={Base.getLanguage()}
                 theme={this.props.context.theme}
+                colors={colorsOf(data)}
                 editMode={!!this.props.editMode}
             >
-                <WeekPlan hidePast={isOn(data.hidePast, false)} />
+                <WeekPlan
+                    hidePast={isOn(data.hidePast, false)}
+                    hideAddToList={isOn(data.hideAddToList, false)}
+                />
             </Kitchen>
         );
     }

@@ -43,6 +43,26 @@ describe('Recipes', () => {
         expect(container.textContent).toContain('vis_2_widgets_cookidoo_noHits');
     });
 
+    it('searches once on Enter, also from an on-screen keyboard', async () => {
+        const socket = fakeSocket();
+        const container = await mount(socket, <Recipes tabs={['search']} />);
+        const input = container.querySelector('input');
+        const press = (init: KeyboardEventInit): KeyboardEvent =>
+            new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        const enter = press({ key: 'Enter' });
+        await settle(() => input?.dispatchEvent(enter));
+        expect(socket.sent).toEqual([]);
+        await type(input, 'soup');
+        await settle(() => input?.dispatchEvent(press({ key: 'p' })));
+        await settle(() => input?.dispatchEvent(press({ key: 'Enter', isComposing: true })));
+        expect(socket.sent).toEqual([]);
+        const second = press({ key: 'Enter' });
+        await settle(() => input?.dispatchEvent(second));
+        expect(socket.sent).toHaveLength(1);
+        // Otherwise the browser submits the form as well after a real key.
+        expect(second.defaultPrevented).toBe(true);
+    });
+
     it('ignores the answer of an older search', async () => {
         const socket = fakeSocket();
         const answers: Array<(value: unknown) => void> = [];
@@ -181,6 +201,20 @@ describe('RecipeDialog', () => {
         await settle(() => button('plan').click());
         await type(dialog.querySelector('input'), '2001-01-01');
         expect(button('planDay').disabled).toBe(true);
+    });
+
+    it('leaves out the shopping list when the setting hides it', async () => {
+        const socket = fakeSocket({ 'recipes.json': OWN });
+        const container = await mount(
+            socket,
+            <Recipes
+                tabs={['own']}
+                hideAddToList
+            />,
+        );
+        await settle(() => container.querySelector<HTMLElement>('button')?.click());
+        expect(() => button('addToList')).toThrow('0 buttons');
+        expect(button('plan').disabled).toBe(false);
     });
 
     it('closes on Escape and gives the focus back', async () => {

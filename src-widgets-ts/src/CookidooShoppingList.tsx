@@ -8,7 +8,7 @@ import { parseShoppingList, type ShoppingItem } from './lib/data';
 import { amount } from './lib/format';
 import { useMissing, useStates } from './lib/hooks';
 import { SAMPLE_ITEMS } from './sample';
-import { createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
+import { colorsOf, createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
 
 /** How long a tick holds after its answer when the list does not change. */
 export const HOLD_MS = 15_000;
@@ -258,6 +258,7 @@ export default class CookidooShoppingList extends Base {
                 instance={instanceOf(data.instance)}
                 language={Base.getLanguage()}
                 theme={this.props.context.theme}
+                colors={colorsOf(data)}
                 editMode={!!this.props.editMode}
             >
                 <ShoppingList

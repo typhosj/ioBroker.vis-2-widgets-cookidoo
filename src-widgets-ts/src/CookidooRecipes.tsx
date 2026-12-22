@@ -9,7 +9,7 @@ import { useMissing, useStates } from './lib/hooks';
 import { RecipeDialog } from './RecipeDialog';
 import { RecipeTile, tileGrid } from './RecipeTile';
 import { SAMPLE_RECIPES } from './sample';
-import { createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
+import { colorsOf, createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
 
 /** A tab of the recipe widget. */
 export type Tab = 'search' | 'own' | 'collections';
@@ -41,7 +41,7 @@ function SearchTab(props: TabProps): React.JSX.Element {
     const [query, setQuery] = useState('');
     const [hits, setHits] = useState<Recipe[] | null>(null);
     const latest = useRef(0);
-    const search = async (event: React.FormEvent): Promise<void> => {
+    const search = async (event: React.SyntheticEvent): Promise<void> => {
         event.preventDefault();
         const text = query.trim();
         if (!text || !canAct) {
@@ -70,6 +70,12 @@ function SearchTab(props: TabProps): React.JSX.Element {
                     aria-label={t('searchFor')}
                     disabled={!canAct}
                     onChange={event => setQuery(event.target.value)}
+                    // An on-screen keyboard sends Enter as a scripted event, which submits no form by itself.
+                    onKeyDown={event => {
+                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                            void search(event);
+                        }
+                    }}
                     style={fieldStyle(look)}
                 />
                 <Button
@@ -219,9 +225,10 @@ const CONTENT = { search: SearchTab, own: OwnTab, collections: CollectionsTab };
  *
  * @param props Settings
  * @param props.tabs The tabs that are switched on
+ * @param props.hideAddToList Do not offer the shopping list in the recipe dialog
  * @returns The widget content
  */
-export function Recipes(props: { tabs: readonly Tab[] }): React.JSX.Element {
+export function Recipes(props: { tabs: readonly Tab[]; hideAddToList?: boolean }): React.JSX.Element {
     const { look, editMode } = useKitchen();
     const [tab, setTab] = useState<Tab>('search');
     const [open, setOpen] = useState<Recipe | null>(null);
@@ -257,6 +264,7 @@ export function Recipes(props: { tabs: readonly Tab[] }): React.JSX.Element {
             {open ? (
                 <RecipeDialog
                     recipe={open}
+                    hideAddToList={props.hideAddToList}
                     onClose={() => setOpen(null)}
                 />
             ) : null}
@@ -274,6 +282,7 @@ export default class CookidooRecipes extends Base {
             checkbox('tabSearch', true),
             checkbox('tabOwn', true),
             checkbox('tabCollections', true),
+            checkbox('hideAddToList', false),
         ]);
     }
 
@@ -296,9 +305,13 @@ export default class CookidooRecipes extends Base {
                 instance={instanceOf(data.instance)}
                 language={Base.getLanguage()}
                 theme={this.props.context.theme}
+                colors={colorsOf(data)}
                 editMode={!!this.props.editMode}
             >
-                <Recipes tabs={TABS.filter(tab => isOn(data[`tab${tab[0].toUpperCase()}${tab.slice(1)}`], true))} />
+                <Recipes
+                    tabs={TABS.filter(tab => isOn(data[`tab${tab[0].toUpperCase()}${tab.slice(1)}`], true))}
+                    hideAddToList={isOn(data.hideAddToList, false)}
+                />
             </Kitchen>
         );
     }

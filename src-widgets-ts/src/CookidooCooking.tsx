@@ -7,7 +7,7 @@ import { Kitchen, Notice, scroller, useKitchen } from './Kitchen';
 import { countdown } from './lib/format';
 import { type Known, useNow, useStates } from './lib/hooks';
 import { SAMPLE_COOKING } from './sample';
-import { createInfo, instanceOf, applianceField, checkbox, isOn } from './widgetInfo';
+import { colorsOf, createInfo, instanceOf, applianceField, checkbox, isOn } from './widgetInfo';
 
 /** States of an appliance the widget reads. */
 const FIELDS = [
@@ -195,6 +195,7 @@ export default class CookidooCooking extends Base {
                 instance={instanceOf(data.instance)}
                 language={Base.getLanguage()}
                 theme={this.props.context.theme}
+                colors={colorsOf(data)}
                 editMode={!!this.props.editMode}
             >
                 <Cooking

@@ -18,7 +18,7 @@ made for a tablet in the kitchen and usable on a phone. They load in vis-2 with 
 ## Widgets
 
 Every widget has the attribute "cookidoo instance", by default `cookidoo.0`. The colours follow the vis-2 theme, light
-or dark. The layout follows the width of the widget: narrow widgets show one column.
+or dark. For a view with its own colours, set background, text and accent colour in the widget; the recipe dialog uses them too. The layout follows the width of the widget: narrow widgets show one column.
 
 - **Shopping list**: a tap ticks an item, ticked items move to the bottom or are hidden. New items can be
   added and items added by hand removed. Ingredients of a recipe can only be ticked, because Cookidoo offers no way
@@ -30,7 +30,7 @@ or dark. The layout follows the width of the widget: narrow widgets show one col
   the widget while nothing is cooking.
 
 A tap on a recipe opens a dialog with picture, times and ingredients. From there you can plan it for a day, put its
-ingredients on the shopping list or open its page in Cookidoo. The preparation steps are not shown; they are on
+ingredients on the shopping list (an attribute hides this) or open its page in Cookidoo. The preparation steps are not shown; they are on
 the appliance and in Cookidoo.
 
 When a widget says that an area is switched off, switch it on in the settings of the cookidoo instance.
