@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<title>ioBroker.vis-2-widgets-cookidoo</title>
+<rect x="28" y="46" width="456" height="112" rx="32" fill="#1e9e4a"/>
+<path d="M74 104L98 128L142 78" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M200 102H424" stroke="#a5d8b7" stroke-width="28" stroke-linecap="round"/>
+<rect x="28" y="178" width="176" height="134" rx="32" fill="#1e9e4a"/>
+<path d="M72 245H160" stroke="#78c593" stroke-width="36" stroke-linecap="round"/><path d="M72 245H120" stroke="#fff" stroke-width="36" stroke-linecap="round"/>
+<rect x="28" y="332" width="176" height="134" rx="32" fill="#1e9e4a"/>
+<path d="M72 378H160M72 420H126" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+<g transform="translate(-4 0)"><path d="M412 278H437Q449 278 454 290L479 354Q485 371 469 380L402 416" fill="none" stroke="#157a39" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#157a39"><rect x="292" y="178" width="84" height="24" rx="12"/><rect x="306" y="186" width="56" height="60"/><rect x="236" y="226" width="196" height="42" rx="21"/><path d="M250 250H418Q420 350 398 430Q394 446 380 446H288Q274 446 270 430Q248 350 250 250Z"/><rect x="276" y="434" width="116" height="32" rx="16"/></g>
+<path d="M312 310H364M312 352H342M312 394H364" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+</svg>
