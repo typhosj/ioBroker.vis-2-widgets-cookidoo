@@ -56,7 +56,12 @@ export function RecipeTile(props: { recipe: Recipe; onOpen: (recipe: Recipe) => 
                 image={recipe.image}
             />
             <div style={{ padding: '8px 12px 12px' }}>
-                <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{recipe.title}</div>
+                <div
+                    lang={language}
+                    style={{ fontWeight: 600, overflowWrap: 'anywhere', hyphens: 'auto' }}
+                >
+                    {recipe.title}
+                </div>
                 {facts ? <div style={{ marginTop: 4, fontSize: 14, color: look.muted }}>{facts}</div> : null}
             </div>
         </button>

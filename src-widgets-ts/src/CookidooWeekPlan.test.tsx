@@ -59,6 +59,13 @@ describe('WeekPlan', () => {
         expect(document.querySelector('[role="dialog"]')).toBeNull();
     });
 
+    it('names the language of a title, which the browser needs to hyphenate it', async () => {
+        const socket = fakeSocket({ 'calendar.week': WEEK });
+        const container = await mount(socket, <WeekPlan hidePast={false} />, { language: 'de' });
+        expect(container.querySelector('section button [lang]')?.getAttribute('lang')).toBe('de');
+        expect(container.querySelector('section button [lang]')?.textContent).toBe('Soup');
+    });
+
     it('names the setting when the area is off', async () => {
         const container = await mount(fakeSocket(), <WeekPlan hidePast={false} />);
         expect(container.textContent).toBe('vis_2_widgets_cookidoo_area_calendar');
