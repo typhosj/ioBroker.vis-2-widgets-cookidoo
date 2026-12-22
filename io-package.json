@@ -1,0 +1,107 @@
+{
+  "common": {
+    "name": "vis-2-widgets-cookidoo",
+    "version": "0.0.1",
+    "news": {
+      "0.0.1": {
+        "en": "Initial version",
+        "de": "Erste Version",
+        "ru": "Первая версия",
+        "pt": "Versão inicial",
+        "nl": "Eerste versie",
+        "fr": "Version initiale",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Pierwsza wersja",
+        "uk": "Перша версія",
+        "zh-cn": "初始版本"
+      }
+    },
+    "titleLang": {
+      "en": "Cookidoo widgets",
+      "de": "Cookidoo-Widgets",
+      "ru": "Виджеты Cookidoo",
+      "pt": "Widgets do Cookidoo",
+      "nl": "Cookidoo-widgets",
+      "fr": "Widgets Cookidoo",
+      "it": "Widget Cookidoo",
+      "es": "Widgets de Cookidoo",
+      "pl": "Widżety Cookidoo",
+      "uk": "Віджети Cookidoo",
+      "zh-cn": "Cookidoo 小部件"
+    },
+    "desc": {
+      "en": "Shopping list, week plan, recipes and live cooking state of the cookidoo adapter",
+      "de": "Einkaufsliste, Wochenplan, Rezepte und Live-Kochstatus des cookidoo-Adapters",
+      "ru": "Список покупок, план на неделю, рецепты и текущий статус приготовления адаптера cookidoo",
+      "pt": "Lista de compras, plano semanal, receitas e estado de cozedura em tempo real do adaptador cookidoo",
+      "nl": "Boodschappenlijst, weekplanning, recepten en actuele kookstatus van de cookidoo-adapter",
+      "fr": "Liste de courses, planning de la semaine, recettes et état de cuisson en direct de l’adaptateur cookidoo",
+      "it": "Lista della spesa, piano settimanale, ricette e stato di cottura in tempo reale dell’adattatore cookidoo",
+      "es": "Lista de la compra, plan semanal, recetas y estado de cocción en directo del adaptador cookidoo",
+      "pl": "Lista zakupów, plan tygodnia, przepisy i bieżący stan gotowania adaptera cookidoo",
+      "uk": "Список покупок, план на тиждень, рецепти та поточний стан приготування адаптера cookidoo",
+      "zh-cn": "cookidoo 适配器的购物清单、每周计划、食谱和实时烹饪状态"
+    },
+    "authors": [
+      "typhosj <typhosj@gmx.de>"
+    ],
+    "keywords": [
+      "vis-2",
+      "cookidoo",
+      "thermomix",
+      "recipes"
+    ],
+    "licenseInformation": {
+      "license": "MIT",
+      "type": "free",
+      "link": "https://opensource.org/license/mit"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "vis-2-widgets-cookidoo.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/typhosj/ioBroker.vis-2-widgets-cookidoo/main/admin/vis-2-widgets-cookidoo.png",
+    "readme": "https://github.com/typhosj/ioBroker.vis-2-widgets-cookidoo/blob/main/README.md",
+    "loglevel": "info",
+    "restartAdapters": [
+      "vis-2"
+    ],
+    "onlyWWW": true,
+    "singleton": true,
+    "type": "visualization-widgets",
+    "mode": "none",
+    "connectionType": "local",
+    "dataSource": "push",
+    "tier": 3,
+    "adminUI": {
+      "config": "none"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "cookidoo": ">=0.2.0"
+      }
+    ],
+    "visWidgets": {
+      "vis2WidgetsCookidoo": {
+        "i18n": "component",
+        "name": "vis2WidgetsCookidoo",
+        "url": "vis-2-widgets-cookidoo/customWidgets.js",
+        "bundlerType": "module",
+        "components": [
+          "CookidooShoppingList",
+          "CookidooWeekPlan",
+          "CookidooRecipes",
+          "CookidooCooking"
+        ]
+      }
+    }
+  },
+  "native": {},
+  "objects": [],
+  "instanceObjects": []
+}
