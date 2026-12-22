@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Recipes, type Tab } from './CookidooRecipes';
 import { hueOf } from './RecipePicture';
@@ -22,21 +22,92 @@ const submit = (container: HTMLElement): Promise<void> =>
     settle(() => {
         container.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
+const searches = (socket: FakeSocket): unknown[] =>
+    socket.sent
+        .filter(entry => entry.command === 'search.recipes')
+        .map(entry => (entry.data as { query: string }).query);
 const openFirst = async (socket: FakeSocket): Promise<HTMLElement> => {
     const container = await mount(socket, <Recipes tabs={['own']} />);
     await settle(() => container.querySelector<HTMLElement>('button')?.click());
     return document.querySelector<HTMLElement>('[role="dialog"]')!;
 };
 
+afterEach(() => vi.useRealTimers());
+
 describe('Recipes', () => {
-    it('searches on submit only and shows hits or that there are none', async () => {
+    it('shows six suggestions until something is searched, and again when the field is empty', async () => {
+        const socket = fakeSocket();
+        socket.answer = command => ({
+            ok: true,
+            recipes:
+                command === 'search.suggestions'
+                    ? Array.from({ length: 9 }, (_, index) => hit(`r${index}`, `Idea ${index}`))
+                    : [hit('r99', 'Soup')],
+        });
+        const container = await mount(socket, <Recipes tabs={['search']} />);
+        expect(titles(container)).toEqual([0, 1, 2, 3, 4, 5].map(index => `Idea ${index}`));
+        await type(container.querySelector('input'), 'so');
+        expect(titles(container)).toHaveLength(6);
+        await submit(container);
+        expect(titles(container)).toEqual(['Soup']);
+        await type(container.querySelector('input'), '');
+        expect(titles(container)).toHaveLength(6);
+    });
+
+    it('stays quiet when the adapter knows no suggestions', async () => {
+        const socket = fakeSocket();
+        socket.answer = () => ({ ok: false, error: 'unknown command' });
+        const container = await mount(socket, <Recipes tabs={['search']} />);
+        expect(container.querySelector('[role="alert"]')).toBeNull();
+        expect(titles(container)).toEqual([]);
+    });
+
+    it('searches while typing, from three characters on and after a pause', async () => {
+        vi.useFakeTimers();
+        const socket = fakeSocket();
+        const container = await mount(socket, <Recipes tabs={['search']} />);
+        const input = container.querySelector('input');
+        const wait = (ms: number): Promise<void> => settle(() => vi.advanceTimersByTime(ms));
+        await type(input, 'so ');
+        await wait(1000);
+        expect(searches(socket)).toEqual([]);
+        await type(input, 'sou');
+        await wait(300);
+        await type(input, 'soup');
+        await wait(399);
+        expect(searches(socket)).toEqual([]);
+        await wait(1);
+        expect(searches(socket)).toEqual(['soup']);
+        // Neither a space nor Enter before the pause searches twice.
+        await type(input, 'soup ');
+        await wait(1000);
+        await type(input, 'soups');
+        await submit(container);
+        await wait(1000);
+        expect(searches(socket)).toEqual(['soup', 'soups']);
+    });
+
+    it('drops the answer that comes after the field was cleared', async () => {
+        const socket = fakeSocket();
+        let answer: (value: unknown) => void = () => undefined;
+        socket.answer = command =>
+            command === 'search.recipes' ? new Promise(resolve => (answer = resolve)) : { ok: true, recipes: [] };
+        const container = await mount(socket, <Recipes tabs={['search']} />);
+        await type(container.querySelector('input'), 'soup');
+        await submit(container);
+        await type(container.querySelector('input'), '');
+        await settle(() => answer({ ok: true, recipes: [hit('r1', 'Soup')] }));
+        expect(titles(container)).toEqual([]);
+    });
+
+    it('searches on submit and shows hits or that there are none', async () => {
         const socket = fakeSocket();
         socket.answer = () => ({ ok: true, recipes: [hit('r1', 'Soup'), null] });
         const container = await mount(socket, <Recipes tabs={ALL} />);
         await type(container.querySelector('input'), ' soup ');
-        expect(socket.sent).toEqual([]);
+        expect(searches(socket)).toEqual([]);
         await submit(container);
-        expect(socket.sent[0]).toMatchObject({ command: 'search.recipes', data: { query: 'soup' } });
+        expect(searches(socket)).toEqual(['soup']);
         expect(titles(container)).toEqual(['Soup']);
         socket.answer = () => ({ ok: true, recipes: [] });
         await submit(container);
@@ -51,14 +122,14 @@ describe('Recipes', () => {
             new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
         const enter = press({ key: 'Enter' });
         await settle(() => input?.dispatchEvent(enter));
-        expect(socket.sent).toEqual([]);
+        expect(searches(socket)).toEqual([]);
         await type(input, 'soup');
         await settle(() => input?.dispatchEvent(press({ key: 'p' })));
         await settle(() => input?.dispatchEvent(press({ key: 'Enter', isComposing: true })));
-        expect(socket.sent).toEqual([]);
+        expect(searches(socket)).toEqual([]);
         const second = press({ key: 'Enter' });
         await settle(() => input?.dispatchEvent(second));
-        expect(socket.sent).toHaveLength(1);
+        expect(searches(socket)).toHaveLength(1);
         // Otherwise the browser submits the form as well after a real key.
         expect(second.defaultPrevented).toBe(true);
     });
@@ -66,7 +137,8 @@ describe('Recipes', () => {
     it('ignores the answer of an older search', async () => {
         const socket = fakeSocket();
         const answers: Array<(value: unknown) => void> = [];
-        socket.answer = () => new Promise(resolve => answers.push(resolve));
+        socket.answer = command =>
+            command === 'search.recipes' ? new Promise(resolve => answers.push(resolve)) : { ok: true, recipes: [] };
         const container = await mount(socket, <Recipes tabs={['search']} />);
         await type(container.querySelector('input'), 'a');
         await submit(container);

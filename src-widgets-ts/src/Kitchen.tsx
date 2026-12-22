@@ -254,8 +254,27 @@ export function Kitchen(props: KitchenProps): React.JSX.Element {
     );
 }
 
-/** Style of a part that takes the remaining height and scrolls. */
-export const scroller: React.CSSProperties = { flex: 1, minHeight: 0, overflowY: 'auto' };
+const FADE = 'vis-2-widgets-cookidoo-more';
+// Fades the lower edge of a scroller until its end is reached. Keyframes cannot stand in a style attribute.
+const fadeSheet = document.createElement('style');
+fadeSheet.textContent = `@keyframes ${FADE} {
+    0%, 99% { mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+    100% { mask-image: none; }
+}`;
+document.head.appendChild(fadeSheet);
+
+/**
+ * Style of a part that takes the remaining height and scrolls. The scroll position drives the fade. Without anything to
+ * scroll the timeline is inactive, and a browser that knows no scroll timeline ends at once without a fade.
+ */
+export const scroller: React.CSSProperties = {
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto',
+    animation: `${FADE} linear both`,
+    // After the shorthand, which resets it.
+    animationTimeline: 'scroll(self)',
+};
 
 /**
  * One line of information or an error.

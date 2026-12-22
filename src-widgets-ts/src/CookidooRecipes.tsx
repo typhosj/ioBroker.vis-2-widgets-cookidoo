@@ -1,10 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { RxRenderWidgetProps, RxWidgetInfo } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
 
 import { Field } from './Field';
 import { t } from './i18n';
 import { Button, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
+import { runCommand } from './lib/command';
 import { type Collection, parseCollections, parseHits, parseRecipes, type Recipe } from './lib/data';
 import { useMissing, useStates } from './lib/hooks';
 import { RecipeDialog } from './RecipeDialog';
@@ -15,6 +16,13 @@ import { colorsOf, createInfo, instanceOf, checkbox, isOn } from './widgetInfo';
 /** A tab of the recipe widget. */
 export type Tab = 'search' | 'own' | 'collections';
 const TABS: readonly Tab[] = ['search', 'own', 'collections'];
+
+/** Recipes shown before anything is searched. */
+const SUGGESTIONS = 6;
+/** From this length on, typing alone searches. */
+const MIN_TYPED = 3;
+/** Pause in typing that starts the search. */
+const TYPING_PAUSE_MS = 400;
 
 /** Props of a tab. */
 interface TabProps {
@@ -37,30 +45,72 @@ function Tiles(props: TabProps & { recipes: readonly Recipe[] }): React.JSX.Elem
 }
 
 function SearchTab(props: TabProps): React.JSX.Element {
-    const { canAct, editMode } = useKitchen();
+    const { socket, instance, canAct, editMode } = useKitchen();
     const { busy, error, run } = useCommands();
     const [query, setQuery] = useState('');
     const [hits, setHits] = useState<Recipe[] | null>(null);
+    const [suggestions, setSuggestions] = useState<Recipe[]>([]);
     const latest = useRef(0);
-    const search = async (event: React.SyntheticEvent): Promise<void> => {
-        event.preventDefault();
-        const text = query.trim();
-        if (!text || !canAct) {
-            return;
+    const searched = useRef('');
+    const text = query.trim();
+
+    useEffect(() => {
+        if (!canAct) {
+            return undefined;
         }
-        const turn = ++latest.current;
-        const answer = await run('search.recipes', { query: text });
-        // An older answer never replaces a newer one.
-        if (answer.ok && turn === latest.current) {
-            setHits(parseHits(answer.data.recipes));
+        let closed = false;
+        // Without an answer the page stays empty; a real problem shows with the first search.
+        void runCommand(socket, instance, 'search.suggestions', {}).then(answer => {
+            if (!closed && answer.ok) {
+                setSuggestions((parseHits(answer.data.recipes) ?? []).slice(0, SUGGESTIONS));
+            }
+        });
+        return () => {
+            closed = true;
+        };
+    }, [socket, instance, canAct]);
+
+    const search = useCallback(
+        async (wanted: string): Promise<void> => {
+            searched.current = wanted;
+            const turn = ++latest.current;
+            const answer = await run('search.recipes', { query: wanted });
+            // An older answer never replaces a newer one.
+            if (answer.ok && turn === latest.current) {
+                setHits(parseHits(answer.data.recipes));
+            }
+        },
+        [run],
+    );
+
+    useEffect(() => {
+        if (!text) {
+            latest.current++;
+            searched.current = '';
+            setHits(null);
+        } else if (canAct && text.length >= MIN_TYPED && text !== searched.current) {
+            const timer = setTimeout(() => {
+                // Enter was faster.
+                if (text !== searched.current) {
+                    void search(text);
+                }
+            }, TYPING_PAUSE_MS);
+            return () => clearTimeout(timer);
         }
-    };
-    const shown = hits ?? (editMode ? SAMPLE_RECIPES : null);
+        return undefined;
+    }, [text, canAct, search]);
+
+    const suggested = hits ? [] : editMode ? SAMPLE_RECIPES : suggestions;
     return (
         <>
             <form
                 style={{ display: 'flex', alignItems: 'center', gap: 8 }}
-                onSubmit={event => void search(event)}
+                onSubmit={event => {
+                    event.preventDefault();
+                    if (text && canAct) {
+                        void search(text);
+                    }
+                }}
             >
                 <Field
                     type="search"
@@ -75,17 +125,18 @@ function SearchTab(props: TabProps): React.JSX.Element {
                     primary
                     icon="search"
                     type="submit"
-                    disabled={!canAct || !query.trim()}
+                    disabled={!canAct || !text}
                 >
                     {t('search')}
                 </Button>
             </form>
             {error ? <Notice error>{error}</Notice> : null}
-            {busy ? <Notice>{t('loading')}</Notice> : null}
+            {busy && !hits && !suggested.length ? <Notice>{t('loading')}</Notice> : null}
             <div style={scroller}>
-                {shown?.length === 0 && !busy ? <Notice>{t('noHits')}</Notice> : null}
+                {hits?.length === 0 && !busy ? <Notice>{t('noHits')}</Notice> : null}
+                {suggested.length ? <h3 style={{ margin: '4px 0 8px', fontSize: 17 }}>{t('suggestions')}</h3> : null}
                 <Tiles
-                    recipes={shown ?? []}
+                    recipes={hits ?? suggested}
                     onOpen={props.onOpen}
                 />
             </div>

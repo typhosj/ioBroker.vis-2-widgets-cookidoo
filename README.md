@@ -26,7 +26,8 @@ colours are derived. The recipe dialog uses the colours and the font of the widg
   to remove a single one. "Clear list" removes everything after a question; an attribute hides it.
 - **Week plan**: the current week from Monday, plus the weeks ahead that the instance is set to read. A tap on a
   recipe opens it.
-- **Recipes**: search, your own recipes, and your collections. Each tab can be switched off.
+- **Recipes**: search, your own recipes, and your collections. The search starts while you type, from three characters
+  on; before that it shows six suggestions from Cookidoo. Each tab can be switched off.
 - **Cooking state**: recipe, step, remaining time, temperatures and message of a Thermomix TM7. An attribute hides
   the widget while nothing is cooking.
 
