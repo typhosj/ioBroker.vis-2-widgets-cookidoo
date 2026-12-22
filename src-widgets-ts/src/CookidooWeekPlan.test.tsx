@@ -71,6 +71,27 @@ describe('WeekPlan', () => {
         expect(container.textContent).toBe('vis_2_widgets_cookidoo_area_calendar');
     });
 
+    it('shows a recipe as a row in one column, and as a tile otherwise', async () => {
+        for (const [width, direction] of [
+            [370, 'row'],
+            [600, 'column'],
+        ] as const) {
+            vi.stubGlobal(
+                'ResizeObserver',
+                class {
+                    constructor(private readonly report: (entries: unknown[]) => void) {}
+                    observe(): void {
+                        this.report([{ contentRect: { width } }]);
+                    }
+                    disconnect(): void {}
+                },
+            );
+            const container = await mount(fakeSocket({ 'calendar.week': WEEK }), <WeekPlan hidePast={false} />);
+            expect(container.querySelector<HTMLElement>('section button')?.style.flexDirection).toBe(direction);
+        }
+        vi.unstubAllGlobals();
+    });
+
     it('stands in one column when narrow', () => {
         expect([0, 300, 479, 480, 899, 900].map(columnsFor)).toEqual([3, 1, 1, 3, 3, 7]);
     });

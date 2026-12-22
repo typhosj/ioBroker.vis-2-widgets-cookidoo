@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 import { t } from './i18n';
+import { ICONS } from './icons';
 import { type Answer, errorKey, runCommand } from './lib/command';
 import { isRecord } from './lib/data';
 import { useLink } from './lib/hooks';
@@ -12,6 +13,8 @@ export interface Look {
     dark: boolean;
     /** Background of widget and dialog. */
     paper: string;
+    /** Background of a day or a recipe on the paper. */
+    surface: string;
     /** Text. */
     text: string;
     /** Secondary text. */
@@ -24,6 +27,14 @@ export interface Look {
     border: string;
     /** Errors. */
     error: string;
+    /** Background of buttons without the accent colour. */
+    button: string;
+    /** Background of text fields. */
+    field: string;
+    /** Label of text fields. */
+    fieldLabel: string;
+    /** Label and line of the text field with the focus. */
+    fieldActive: string;
 }
 
 /** Colour attributes of a widget, raw as saved. */
@@ -34,9 +45,21 @@ export interface Colors {
     text?: unknown;
     /** Buttons and highlights. */
     accent?: unknown;
+    /** Text on the accent colour. */
+    onAccent?: unknown;
+    /** Background of buttons without the accent colour. */
+    button?: unknown;
+    /** Background of text fields. */
+    field?: unknown;
+    /** Label of text fields. */
+    fieldLabel?: unknown;
+    /** Label and line of the text field with the focus. */
+    fieldActive?: unknown;
 }
 
 type Rgb = readonly [number, number, number];
+
+const css = (rgb: Rgb): string => `rgb(${rgb.join(', ')})`;
 
 /**
  * Reads a colour attribute. Transparency is dropped: the dialog has the same background and would be see-through.
@@ -90,29 +113,46 @@ export function lookOf(theme: unknown, colors: Colors = {}): Look {
     const accent = parseColor(colors.accent);
     const dark = background ? isDark(background) : palette.mode === 'dark';
     const ink = parseColor(colors.text) ?? (background ? (dark ? [255, 255, 255] : [33, 33, 33]) : null);
-    const look = {
+    const look: Look = {
         dark,
         paper: color('background', 'paper', dark ? '#1e1e1e' : '#ffffff'),
+        surface: dark ? 'rgba(0, 0, 0, 0.2)' : 'rgba(0, 0, 0, 0.05)',
         text: color('text', 'primary', dark ? '#ffffff' : '#212121'),
         muted: color('text', 'secondary', dark ? '#b5b5b5' : '#616161'),
         accent: color('primary', 'main', '#4c8c5c'),
         onAccent: color('primary', 'contrastText', '#ffffff'),
         border: typeof palette.divider === 'string' ? palette.divider : dark ? '#444444' : '#dddddd',
         error: color('error', 'main', '#d32f2f'),
+        button: dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.1)',
+        field: dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(0, 0, 0, 0.06)',
+        fieldLabel: '',
+        fieldActive: '',
     };
     if (background) {
-        look.paper = `rgb(${background.join(', ')})`;
+        look.paper = css(background);
         look.error = dark ? '#ffb4ab' : '#b3261e';
     }
     if (ink) {
-        look.text = `rgb(${ink.join(', ')})`;
+        look.text = css(ink);
         look.muted = `rgba(${ink.join(', ')}, 0.75)`;
         look.border = `rgba(${ink.join(', ')}, 0.3)`;
     }
     if (accent) {
-        look.accent = `rgb(${accent.join(', ')})`;
+        look.accent = css(accent);
         look.onAccent = isDark(accent) ? '#ffffff' : '#212121';
     }
+    const [onAccent, button, field, fieldLabel, fieldActive] = [
+        colors.onAccent,
+        colors.button,
+        colors.field,
+        colors.fieldLabel,
+        colors.fieldActive,
+    ].map(parseColor);
+    look.onAccent = onAccent ? css(onAccent) : look.onAccent;
+    look.button = button ? css(button) : look.button;
+    look.field = field ? css(field) : look.field;
+    look.fieldLabel = fieldLabel ? css(fieldLabel) : look.muted;
+    look.fieldActive = fieldActive ? css(fieldActive) : look.accent;
     return look;
 }
 
@@ -134,6 +174,8 @@ export interface KitchenContext {
     epoch: number;
     /** Hides the whole widget. */
     setHidden: (hidden: boolean) => void;
+    /** The element of the widget. */
+    frame: React.RefObject<HTMLDivElement>;
 }
 
 const Context = createContext<KitchenContext | null>(null);
@@ -174,17 +216,22 @@ export interface KitchenProps {
 export function Kitchen(props: KitchenProps): React.JSX.Element {
     const { socket, instance, language, theme, editMode } = props;
     const { online, epoch } = useLink(socket, instance);
-    const { background, text, accent } = props.colors ?? {};
-    const look = useMemo(() => lookOf(theme, { background, text, accent }), [theme, background, text, accent]);
+    const { background, text, accent, onAccent, button, field, fieldLabel, fieldActive } = props.colors ?? {};
+    const look = useMemo(
+        () => lookOf(theme, { background, text, accent, onAccent, button, field, fieldLabel, fieldActive }),
+        [theme, background, text, accent, onAccent, button, field, fieldLabel, fieldActive],
+    );
+    const frame = useRef<HTMLDivElement>(null);
     const canAct = online === true && !editMode;
     const [hidden, setHidden] = useState(false);
     const context = useMemo(
-        () => ({ socket, instance, language, look, editMode, canAct, epoch, setHidden }),
+        () => ({ socket, instance, language, look, editMode, canAct, epoch, setHidden, frame }),
         [socket, instance, language, look, editMode, canAct, epoch],
     );
     return (
         <Context.Provider value={context}>
             <div
+                ref={frame}
                 style={{
                     width: '100%',
                     height: '100%',
@@ -236,64 +283,102 @@ export function Notice(props: { error?: boolean; children: React.ReactNode }): R
     );
 }
 
-/** Props of Button. */
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+/** How a button looks. */
+interface ButtonLook {
     /** Filled with the accent colour. */
     primary?: boolean;
+    /** Without a background, for icons in a row or header. */
+    plain?: boolean;
+    /** Icon before the text; without text the button is round. */
+    icon?: keyof typeof ICONS;
 }
+
+/**
+ * Style of a button, also for a link that looks like one.
+ *
+ * @param look Colours
+ * @param button How it looks
+ * @param button.primary Filled with the accent colour
+ * @param button.plain Without a background
+ * @param button.icon Icon before the text
+ * @returns The style
+ */
+export const buttonStyle = (look: Look, { primary, plain, icon }: ButtonLook = {}): React.CSSProperties => ({
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    flex: 'none',
+    minWidth: 44,
+    minHeight: 44,
+    boxSizing: 'border-box',
+    padding: icon ? '0 20px 0 16px' : '0 20px',
+    border: 0,
+    borderRadius: 22,
+    background: primary ? look.accent : plain ? 'transparent' : look.button,
+    color: primary ? look.onAccent : look.text,
+    font: 'inherit',
+    fontSize: 14,
+    fontWeight: 500,
+    letterSpacing: 0.1,
+    textDecoration: 'none',
+});
+
+/**
+ * An icon in the colour of the text around it.
+ *
+ * @param props Icon
+ * @param props.name Its name
+ * @returns The icon
+ */
+export function Icon(props: { name: keyof typeof ICONS }): React.JSX.Element {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="currentColor"
+            style={{ flex: 'none' }}
+        >
+            <path d={ICONS[props.name]} />
+        </svg>
+    );
+}
+
+/** Props of Button. */
+interface ButtonProps extends ButtonLook, React.ButtonHTMLAttributes<HTMLButtonElement> {}
 
 /**
  * A button large enough for a finger.
  *
  * @param props Attributes of the button
  * @param props.primary Filled with the accent colour
+ * @param props.plain Without a background
+ * @param props.icon Icon before the text
  * @param props.style Changes to the style
+ * @param props.children Text
  * @returns The button
  */
-export function Button({ primary, style, ...props }: ButtonProps): React.JSX.Element {
+export function Button({ primary, plain, icon, style, children, ...props }: ButtonProps): React.JSX.Element {
     const { look } = useKitchen();
     return (
         <button
             type="button"
             {...props}
             style={{
-                minWidth: 48,
-                minHeight: 48,
-                padding: '0 16px',
-                border: `1px solid ${primary ? look.accent : look.border}`,
-                borderRadius: 24,
-                background: primary ? look.accent : 'transparent',
-                color: primary ? look.onAccent : look.text,
-                font: 'inherit',
+                ...buttonStyle(look, { primary, plain, icon }),
+                ...(children ? {} : { padding: 0 }),
                 cursor: props.disabled ? 'default' : 'pointer',
                 opacity: props.disabled ? 0.5 : 1,
                 ...style,
             }}
-        />
+        >
+            {icon ? <Icon name={icon} /> : null}
+            {children}
+        </button>
     );
 }
-
-/**
- * Style of a text or date field.
- *
- * @param look Colours
- * @returns The style
- */
-export const fieldStyle = (look: Look): React.CSSProperties => ({
-    flex: 1,
-    minWidth: 0,
-    minHeight: 48,
-    boxSizing: 'border-box',
-    padding: '0 16px',
-    border: `1px solid ${look.border}`,
-    borderRadius: 24,
-    background: 'transparent',
-    color: look.text,
-    // Below 16 px iOS zooms into the page when the field gets the focus.
-    font: 'inherit',
-    fontSize: 16,
-    colorScheme: look.dark ? 'dark' : 'light',
-});
 
 /** Runs commands and keeps their state. */
 export interface Commander {

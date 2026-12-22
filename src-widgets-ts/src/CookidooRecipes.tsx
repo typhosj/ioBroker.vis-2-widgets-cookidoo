@@ -2,8 +2,9 @@ import React, { useRef, useState } from 'react';
 import type { RxRenderWidgetProps, RxWidgetInfo } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
 
+import { Field } from './Field';
 import { t } from './i18n';
-import { Button, fieldStyle, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
+import { Button, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
 import { type Collection, parseCollections, parseHits, parseRecipes, type Recipe } from './lib/data';
 import { useMissing, useStates } from './lib/hooks';
 import { RecipeDialog } from './RecipeDialog';
@@ -36,7 +37,7 @@ function Tiles(props: TabProps & { recipes: readonly Recipe[] }): React.JSX.Elem
 }
 
 function SearchTab(props: TabProps): React.JSX.Element {
-    const { look, canAct, editMode } = useKitchen();
+    const { canAct, editMode } = useKitchen();
     const { busy, error, run } = useCommands();
     const [query, setQuery] = useState('');
     const [hits, setHits] = useState<Recipe[] | null>(null);
@@ -58,28 +59,21 @@ function SearchTab(props: TabProps): React.JSX.Element {
     return (
         <>
             <form
-                style={{ display: 'flex', gap: 8 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 8 }}
                 onSubmit={event => void search(event)}
             >
-                <input
+                <Field
                     type="search"
                     enterKeyHint="search"
                     value={query}
                     maxLength={100}
-                    placeholder={t('searchFor')}
-                    aria-label={t('searchFor')}
+                    label={t('searchFor')}
                     disabled={!canAct}
                     onChange={event => setQuery(event.target.value)}
-                    // An on-screen keyboard sends Enter as a scripted event, which submits no form by itself.
-                    onKeyDown={event => {
-                        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                            void search(event);
-                        }
-                    }}
-                    style={fieldStyle(look)}
                 />
                 <Button
                     primary
+                    icon="search"
                     type="submit"
                     disabled={!canAct || !query.trim()}
                 >
@@ -100,7 +94,7 @@ function SearchTab(props: TabProps): React.JSX.Element {
 }
 
 function OwnTab(props: TabProps): React.JSX.Element {
-    const { socket, instance, language, look, editMode } = useKitchen();
+    const { socket, instance, language, editMode } = useKitchen();
     const id = `${instance}.recipes.json`;
     const state = useStates(socket, [id])[id];
     const missing = useMissing(socket, id, state);
@@ -113,14 +107,14 @@ function OwnTab(props: TabProps): React.JSX.Element {
     const shown = (all ?? []).filter(recipe => recipe.title.toLocaleLowerCase(language).includes(wanted));
     return (
         <>
-            <input
-                type="search"
-                value={filter}
-                placeholder={t('filter')}
-                aria-label={t('filter')}
-                onChange={event => setFilter(event.target.value)}
-                style={{ ...fieldStyle(look), flex: 'none' }}
-            />
+            <div style={{ display: 'flex', flex: 'none' }}>
+                <Field
+                    type="search"
+                    value={filter}
+                    label={t('filter')}
+                    onChange={event => setFilter(event.target.value)}
+                />
+            </div>
             <div style={scroller}>
                 {state === undefined && !editMode ? <Notice>{t('loading')}</Notice> : null}
                 {all && !shown.length ? <Notice>{t('noHits')}</Notice> : null}
@@ -155,12 +149,10 @@ function CollectionsTab(props: TabProps): React.JSX.Element {
             <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Button
+                        icon="back"
                         aria-label={t('back')}
-                        style={{ padding: 0 }}
                         onClick={() => setChosen('')}
-                    >
-                        ←
-                    </Button>
+                    />
                     <strong style={{ overflowWrap: 'anywhere' }}>{collection.title}</strong>
                 </div>
                 <div style={scroller}>
@@ -229,7 +221,7 @@ const CONTENT = { search: SearchTab, own: OwnTab, collections: CollectionsTab };
  * @returns The widget content
  */
 export function Recipes(props: { tabs: readonly Tab[]; hideAddToList?: boolean }): React.JSX.Element {
-    const { look, editMode } = useKitchen();
+    const { editMode } = useKitchen();
     const [tab, setTab] = useState<Tab>('search');
     const [open, setOpen] = useState<Recipe | null>(null);
     const current = props.tabs.includes(tab) ? tab : props.tabs[0];
@@ -248,11 +240,8 @@ export function Recipes(props: { tabs: readonly Tab[]; hideAddToList?: boolean }
                         <Button
                             key={name}
                             aria-pressed={name === current}
-                            style={
-                                name === current
-                                    ? { border: `1px solid ${look.accent}`, color: look.accent }
-                                    : undefined
-                            }
+                            primary={name === current}
+                            icon={name}
                             onClick={() => setTab(name)}
                         >
                             {t(`tab_${name}`)}

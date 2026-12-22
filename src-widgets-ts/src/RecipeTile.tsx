@@ -13,17 +13,28 @@ export const tileGrid: React.CSSProperties = {
     alignContent: 'start',
 };
 
+/** Props of RecipeTile. */
+interface RecipeTileProps {
+    /** The recipe. */
+    recipe: Recipe;
+    /** One row with a small picture on the left. */
+    compact?: boolean;
+    /** Called on a tap. */
+    onOpen: (recipe: Recipe) => void;
+}
+
 /**
  * A recipe with picture, title, time and rating.
  *
  * @param props Recipe and handler
  * @param props.recipe The recipe
+ * @param props.compact One row with a small picture on the left
  * @param props.onOpen Called on a tap
  * @returns The tile
  */
-export function RecipeTile(props: { recipe: Recipe; onOpen: (recipe: Recipe) => void }): React.JSX.Element {
+export function RecipeTile(props: RecipeTileProps): React.JSX.Element {
     const { look, language } = useKitchen();
-    const { recipe } = props;
+    const { recipe, compact } = props;
     const rating =
         recipe.rating === null
             ? ''
@@ -36,33 +47,42 @@ export function RecipeTile(props: { recipe: Recipe; onOpen: (recipe: Recipe) => 
             style={{
                 // A button centres its content when the grid stretches it; a column starts at the top.
                 display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'stretch',
+                flexDirection: compact ? 'row' : 'column',
+                alignItems: compact ? 'center' : 'stretch',
                 justifyContent: 'flex-start',
                 width: '100%',
                 padding: 0,
                 overflow: 'hidden',
-                border: `1px solid ${look.border}`,
-                borderRadius: 12,
-                background: 'transparent',
+                border: 0,
+                borderRadius: compact ? 8 : 14,
+                background: look.surface,
                 color: look.text,
                 font: 'inherit',
                 textAlign: 'left',
                 cursor: 'pointer',
             }}
         >
-            <RecipePicture
-                id={recipe.id}
-                image={recipe.image}
-            />
-            <div style={{ padding: '8px 12px 12px' }}>
+            <div style={{ flex: 'none', width: compact ? 64 : '100%' }}>
+                <RecipePicture
+                    id={recipe.id}
+                    image={recipe.image}
+                />
+            </div>
+            <div style={{ minWidth: 0, padding: compact ? '0 12px' : '8px 12px 12px' }}>
                 <div
                     lang={language}
-                    style={{ fontWeight: 600, overflowWrap: 'anywhere', hyphens: 'auto' }}
+                    style={{
+                        fontWeight: 600,
+                        ...(compact
+                            ? { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }
+                            : { overflowWrap: 'anywhere', hyphens: 'auto' }),
+                    }}
                 >
                     {recipe.title}
                 </div>
-                {facts ? <div style={{ marginTop: 4, fontSize: 14, color: look.muted }}>{facts}</div> : null}
+                {facts ? (
+                    <div style={{ marginTop: compact ? 0 : 4, fontSize: 14, color: look.muted }}>{facts}</div>
+                ) : null}
             </div>
         </button>
     );

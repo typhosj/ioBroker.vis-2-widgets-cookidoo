@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import { t } from './i18n';
@@ -17,8 +17,10 @@ const TABBABLE = 'button:not([disabled]), [href], input:not([disabled])';
  * @returns The dialog
  */
 export function Dialog(props: { title: string; onClose: () => void; children: React.ReactNode }): React.JSX.Element {
-    const { look } = useKitchen();
+    const { look, frame } = useKitchen();
     const { onClose } = props;
+    // The dialog hangs on the body, where a font set for the view or the widget does not reach it.
+    const [fontFamily] = useState(() => (frame.current ? getComputedStyle(frame.current).fontFamily : undefined));
     const dialogRef = useRef<HTMLDivElement>(null);
     const pressedOnBackdrop = useRef(false);
 
@@ -71,6 +73,7 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
                 justifyContent: 'center',
                 background: 'rgba(0, 0, 0, 0.6)',
                 outline: 'none',
+                fontFamily,
             }}
             // Only a click that also started on the backdrop closes.
             onPointerDown={event => {
@@ -101,11 +104,10 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
                     </div>
                     <Button
                         aria-label={t('close')}
-                        style={{ border: 0, padding: 0, fontSize: 22 }}
+                        plain
+                        icon="close"
                         onClick={onClose}
-                    >
-                        ✕
-                    </Button>
+                    />
                 </div>
                 <div style={{ overflowY: 'auto', padding: '0 20px 20px' }}>{props.children}</div>
             </div>

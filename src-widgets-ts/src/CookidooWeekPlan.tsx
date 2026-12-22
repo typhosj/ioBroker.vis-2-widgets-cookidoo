@@ -82,6 +82,9 @@ export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }):
     const days = Array.from({ length: 7 * (weeksAhead + 1) }, (_, index) => addDays(first, index)).filter(
         day => !props.hidePast || day >= today,
     );
+    const columns = columnsFor(width);
+    // Below each other, small rows let a whole week fit; next to each other there is no room for a picture on the left.
+    const compact = columns === 1;
     return (
         <>
             {state === undefined && !editMode ? <Notice>{t('loading')}</Notice> : null}
@@ -90,11 +93,11 @@ export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }):
                 style={{
                     ...scroller,
                     display: 'grid',
-                    gridTemplateColumns: `repeat(${columnsFor(width)}, minmax(0, 1fr))`,
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
                     // Without it the rows shrink to the height of the widget and squash the tiles.
-                    gridAutoRows: 'max-content',
+                    gridAutoRows: compact ? 'minmax(max-content, 1fr)' : 'max-content',
                     gap: 8,
-                    alignContent: 'start',
+                    alignContent: compact ? 'stretch' : 'start',
                 }}
             >
                 {days.map(day => (
@@ -104,11 +107,11 @@ export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }):
                         style={{
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: 8,
-                            minHeight: 64,
-                            padding: 8,
-                            border: `2px solid ${day === today ? look.accent : look.border}`,
-                            borderRadius: 12,
+                            gap: compact ? 4 : 8,
+                            minHeight: compact ? 28 : 64,
+                            padding: compact ? '6px 12px' : '10px 12px',
+                            borderRadius: 14,
+                            background: look.surface,
                             opacity: day < today ? 0.6 : 1,
                         }}
                     >
@@ -122,6 +125,7 @@ export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }):
                                 <RecipeTile
                                     key={`${recipe.id} ${index}`}
                                     recipe={recipe}
+                                    compact={compact}
                                     onOpen={chosen => !editMode && setOpen({ recipe: chosen, date: day })}
                                 />
                             ))}

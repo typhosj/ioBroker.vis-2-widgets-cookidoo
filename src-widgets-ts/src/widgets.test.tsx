@@ -20,7 +20,8 @@ describe('widget info', () => {
         const info = widget.getWidgetInfo();
         expect(info.visPrev).toMatch(/^<svg [^>]*viewBox="0 0 24 24"[^>]*><path d="[Mm][^"]+"/);
         const fields = info.visAttrs.flatMap(group => group.fields ?? []) as { label?: string; tooltip?: string }[];
-        const keys = [info.visSetLabel, info.visWidgetLabel, info.visHelp];
+        const groups = info.visAttrs.map(group => group.label).filter(Boolean);
+        const keys = [info.visSetLabel, info.visWidgetLabel, info.visHelp, ...groups];
         for (const key of [...keys, ...fields.flatMap(field => [field.label, field.tooltip].filter(Boolean))]) {
             expect(english[key as string], String(key)).toBeTruthy();
         }
@@ -58,12 +59,31 @@ describe('widget info', () => {
         expect(lookOf({ palette: { mode: 'light' } }, colors)).toEqual({
             dark: true,
             paper: 'rgb(59, 73, 99)',
+            surface: 'rgba(0, 0, 0, 0.2)',
             text: 'rgb(238, 246, 251)',
             muted: 'rgba(238, 246, 251, 0.75)',
             accent: 'rgb(85, 184, 216)',
             onAccent: '#212121',
             border: 'rgba(238, 246, 251, 0.3)',
             error: '#ffb4ab',
+            button: 'rgba(255, 255, 255, 0.16)',
+            field: 'rgba(255, 255, 255, 0.09)',
+            fieldLabel: 'rgba(238, 246, 251, 0.75)',
+            fieldActive: 'rgb(85, 184, 216)',
+        });
+        const fields = {
+            onAccent: '#003643',
+            button: '#4b6b7e',
+            field: '#344e61',
+            fieldLabel: '#b9d4e2',
+            fieldActive: '#9bdcf3',
+        };
+        expect(lookOf(undefined, { ...colors, ...fields })).toMatchObject({
+            onAccent: 'rgb(0, 54, 67)',
+            button: 'rgb(75, 107, 126)',
+            field: 'rgb(52, 78, 97)',
+            fieldLabel: 'rgb(185, 212, 226)',
+            fieldActive: 'rgb(155, 220, 243)',
         });
         // Text that can be read on the background, without a text colour.
         expect(lookOf(undefined, { background: '#000' }).text).toBe('rgb(255, 255, 255)');
@@ -93,9 +113,17 @@ describe('widget info', () => {
             'rgb(1, 2)',
             'rgb(300, 0, 0)',
         ]) {
-            expect(lookOf(undefined, { background: bad, text: bad, accent: bad }), JSON.stringify(bad)).toEqual(
-                lookOf(undefined),
-            );
+            const colors = {
+                background: bad,
+                text: bad,
+                accent: bad,
+                onAccent: bad,
+                button: bad,
+                field: bad,
+                fieldLabel: bad,
+                fieldActive: bad,
+            };
+            expect(lookOf(undefined, colors), JSON.stringify(bad)).toEqual(lookOf(undefined));
         }
     });
 
@@ -109,6 +137,9 @@ describe('widget info', () => {
                 'colorBackground',
                 'colorText',
                 'colorAccent',
+                ...(widget === CookidooCooking
+                    ? []
+                    : ['colorOnAccent', 'colorButton', 'colorField', 'colorFieldLabel', 'colorFieldActive']),
             ]);
         }
     });

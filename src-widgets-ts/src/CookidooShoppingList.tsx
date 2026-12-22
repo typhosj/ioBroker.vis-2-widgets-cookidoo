@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { RxRenderWidgetProps, RxWidgetInfo } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
 
+import { Field } from './Field';
 import { t } from './i18n';
-import { Button, fieldStyle, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
+import { Button, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
 import { parseShoppingList, type ShoppingItem } from './lib/data';
 import { amount } from './lib/format';
 import { useMissing, useStates } from './lib/hooks';
@@ -109,27 +110,23 @@ export function ShoppingList(props: ShoppingListProps): React.JSX.Element {
     return (
         <>
             <form
-                style={{ display: 'flex', gap: 8 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 8 }}
                 onSubmit={event => void add(event)}
             >
-                <input
+                <Field
                     value={name}
                     maxLength={200}
-                    placeholder={t('newItem')}
-                    aria-label={t('newItem')}
+                    label={t('newItem')}
                     disabled={!canAct}
                     onChange={event => setName(event.target.value)}
-                    style={fieldStyle(look)}
                 />
                 <Button
                     primary
                     type="submit"
                     aria-label={t('add')}
                     disabled={!canAct || busy || !name.trim()}
-                    style={{ padding: 0, fontSize: 24 }}
-                >
-                    +
-                </Button>
+                    icon="add"
+                />
             </form>
             {error ? <Notice error>{error}</Notice> : null}
             <div style={scroller}>
@@ -193,10 +190,10 @@ export function ShoppingList(props: ShoppingListProps): React.JSX.Element {
                                 aria-label={t('removeItem', item.name)}
                                 disabled={!canAct || busy}
                                 onClick={() => void run('shoppingList.removeItem', { item: item.id })}
-                                style={{ border: 0, padding: 0, color: look.muted }}
-                            >
-                                ✕
-                            </Button>
+                                plain
+                                icon="close"
+                                style={{ color: look.muted }}
+                            />
                         ) : null}
                     </div>
                 ))}
@@ -208,7 +205,7 @@ export function ShoppingList(props: ShoppingListProps): React.JSX.Element {
                         <Button onClick={() => setConfirming(false)}>{t('cancel')}</Button>
                         <Button
                             disabled={!canAct || busy}
-                            style={{ border: `1px solid ${look.error}`, color: look.error }}
+                            style={{ background: look.error, color: look.paper }}
                             onClick={() => {
                                 setConfirming(false);
                                 void run('shoppingList.clear', {});
@@ -219,6 +216,7 @@ export function ShoppingList(props: ShoppingListProps): React.JSX.Element {
                     </div>
                 ) : (
                     <Button
+                        icon="delete"
                         disabled={!canAct || busy}
                         onClick={() => setConfirming(true)}
                     >

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 
 import { Dialog } from './Dialog';
+import { Field } from './Field';
 import { t } from './i18n';
-import { Button, fieldStyle, Notice, useCommands, useKitchen } from './Kitchen';
+import { Button, buttonStyle, Icon, Notice, useCommands, useKitchen } from './Kitchen';
 import { runCommand } from './lib/command';
 import { type Ingredient, parseDetails, type Recipe, type RecipeDetails } from './lib/data';
 import { addDays, amount, dayLabel, duration, localDay } from './lib/format';
@@ -101,6 +102,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '12px 0' }}>
                 <Button
                     primary
+                    icon="calendar"
                     disabled={locked}
                     aria-expanded={planning}
                     onClick={() => setPlanning(!planning)}
@@ -109,6 +111,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                 </Button>
                 {props.hideAddToList ? null : (
                     <Button
+                        icon="cart"
                         disabled={locked}
                         onClick={() => void act('shoppingList.addRecipe', {}, t('addedToList'))}
                     >
@@ -117,6 +120,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                 )}
                 {date ? (
                     <Button
+                        icon="delete"
                         disabled={locked}
                         onClick={() =>
                             void act('calendar.removeRecipe', { date }, '').then(ok => {
@@ -134,14 +138,9 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                         href={details.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            minHeight: 48,
-                            padding: '0 8px',
-                            color: look.accent,
-                        }}
+                        style={buttonStyle(look, { icon: 'open' })}
                     >
+                        <Icon name="open" />
                         {t('openCookidoo')}
                     </a>
                 ) : null}
@@ -157,15 +156,14 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                             {target === today ? t('today') : dayLabel(target, language)}
                         </Button>
                     ))}
-                    <div style={{ display: 'flex', gap: 8, flexBasis: '100%' }}>
-                        <input
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexBasis: '100%' }}>
+                        <Field
                             type="date"
-                            aria-label={t('otherDay')}
+                            label={t('otherDay')}
                             min={today}
                             max={addDays(today, MAX_DAYS_AHEAD)}
                             value={day}
                             onChange={event => setDay(event.target.value)}
-                            style={fieldStyle(look)}
                         />
                         <Button
                             disabled={locked || !dayValid}

@@ -5,6 +5,7 @@ import type { Colors } from './Kitchen';
 
 const label = (key: string): string => `${I18N_PREFIX}${key}`;
 const SET_COLOR = '#4c8c5c';
+const CONTROL_COLORS = ['colorOnAccent', 'colorButton', 'colorField', 'colorFieldLabel', 'colorFieldActive'];
 
 /**
  * What the palette shows of each widget. The icons are the shapes of Material Icons (Apache 2.0): Checklist,
@@ -67,6 +68,11 @@ export const colorsOf = (data: Record<string, unknown>): Colors => ({
     background: data.colorBackground,
     text: data.colorText,
     accent: data.colorAccent,
+    onAccent: data.colorOnAccent,
+    button: data.colorButton,
+    field: data.colorField,
+    fieldLabel: data.colorFieldLabel,
+    fieldActive: data.colorFieldActive,
 });
 
 /** The appliance of the cooking widget. */
@@ -86,6 +92,8 @@ export const applianceField: RxWidgetInfoAttributesField = {
  */
 export function createInfo(id: TemplateId, fields: RxWidgetInfoAttributesField[]): RxWidgetInfo {
     const { name, icon, size } = PALETTE[id];
+    // The cooking state has neither buttons nor text fields.
+    const hasControls = id !== 'tplVis2CookidooCooking';
     return {
         id,
         visSet: 'vis-2-widgets-cookidoo',
@@ -108,10 +116,14 @@ export function createInfo(id: TemplateId, fields: RxWidgetInfoAttributesField[]
                         default: 'cookidoo.0',
                     },
                     ...fields,
-                    color('colorBackground'),
-                    color('colorText'),
-                    color('colorAccent'),
                 ],
+            },
+            {
+                name: 'colors',
+                label: label('colors'),
+                fields: ['colorBackground', 'colorText', 'colorAccent', ...(hasControls ? CONTROL_COLORS : [])].map(
+                    color,
+                ),
             },
         ],
     };
