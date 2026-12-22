@@ -1,4 +1,69 @@
+![Logo](admin/vis-2-widgets-cookidoo.png)
+
 # ioBroker.vis-2-widgets-cookidoo
+
+Four widgets for vis-2 that show the data of the [cookidoo](https://github.com/typhosj/ioBroker.cookidoo) adapter,
+made for a tablet in the kitchen and usable on a phone. They load in vis-2 with React 18 as well as with React 19.
+
+**This is an independent, unofficial open-source project. It is not affiliated with, endorsed, sponsored or supported by Vorwerk.** Vorwerk, Thermomix, Cookidoo and TM7 are trademarks of their respective owners. They are used here only to name the service and the appliances the widgets work with.
+
+## Requirements
+
+- vis-2
+- The adapter cookidoo 0.2.0 or newer, with an instance that is logged in
+- When vis-2 runs as a user who is not an administrator: the right `sendto` for the user group (in the admin under
+  "Users", the group's permissions). The group `user` does not have it by default. Without it the
+  widgets show the data, but search, ingredients and all commands answer with an error.
+
+## Widgets
+
+Every widget has the attribute "cookidoo instance", by default `cookidoo.0`. The colours follow the vis-2 theme, light
+or dark. The layout follows the width of the widget: narrow widgets show one column.
+
+- **Shopping list**: a tap ticks an item, ticked items move to the bottom or are hidden. New items can be
+  added and items added by hand removed. Ingredients of a recipe can only be ticked, because Cookidoo offers no way
+  to remove a single one. "Clear list" removes everything after a question; an attribute hides it.
+- **Week plan**: the current week from Monday, plus the weeks ahead that the instance is set to read. A tap on a
+  recipe opens it.
+- **Recipes**: search, your own recipes, and your collections. Each tab can be switched off.
+- **Cooking state**: recipe, step, remaining time, temperatures and message of a Thermomix TM7. An attribute hides
+  the widget while nothing is cooking.
+
+A tap on a recipe opens a dialog with picture, times and ingredients. From there you can plan it for a day, put its
+ingredients on the shopping list or open its page in Cookidoo. The preparation steps are not shown; they are on
+the appliance and in Cookidoo.
+
+When a widget says that an area is switched off, switch it on in the settings of the cookidoo instance.
+
+## Cooking state: information only
+
+The cooking state is for information only and may be late, missing or wrong. Do not rely on it for safety; the Thermomix
+still needs your supervision as described in its manual. The adapter has not been tested with a real TM7 yet, see
+its [README](https://github.com/typhosj/ioBroker.cookidoo#live-cooking-state-testers-wanted).
+
+The remaining time is counted with the clock of the device that shows it. When that clock is wrong, so is the time.
+
+## Pictures and internet access
+
+The browser loads the recipe pictures from Vorwerk's image server, which sees the IP address of your device. No
+other data goes there, and the widgets store no pictures.
+
+A recipe without a picture, or whose picture cannot be loaded, gets a drawing instead. On a device without internet access
+all recipes show the drawing and "Open in Cookidoo" leads nowhere; everything else works as long as the ioBroker host has
+internet access.
+
+## Changelog
+
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+
+### **WORK IN PROGRESS**
+
+- (typhosj) Initial release: shopping list, week plan, recipes and cooking state
+
+[Older changelog entries](CHANGELOG_OLD.md)
 
 ## License
 
