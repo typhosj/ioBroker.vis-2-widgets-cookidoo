@@ -110,8 +110,8 @@ export function useNow(ms: number): number {
             return undefined;
         }
         setNow(Date.now());
-        const timer = setInterval(() => setNow(Date.now()), ms);
-        return () => clearInterval(timer);
+        const timer = window.setInterval(() => setNow(Date.now()), ms);
+        return () => window.clearInterval(timer);
     }, [ms]);
     return now;
 }

@@ -43,9 +43,9 @@ export function errorKey(error: string): string | undefined {
  */
 export function runCommand(socket: LinkSocket, instance: string, command: string, message: object): Promise<Answer> {
     return new Promise(resolve => {
-        const timer = setTimeout(() => resolve({ ok: false, error: 'timeout' }), COMMAND_TIMEOUT_MS);
+        const timer = window.setTimeout(() => resolve({ ok: false, error: 'timeout' }), COMMAND_TIMEOUT_MS);
         const finish = (answer: Answer): void => {
-            clearTimeout(timer);
+            window.clearTimeout(timer);
             resolve(answer);
         };
         socket.sendTo(instance, command, message).then(

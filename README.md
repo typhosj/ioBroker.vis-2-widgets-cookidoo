@@ -3,7 +3,8 @@
 # ioBroker.vis-2-widgets-cookidoo
 
 Four widgets for vis-2 that show the data of the [cookidoo](https://github.com/typhosj/ioBroker.cookidoo) adapter,
-made for a tablet in the kitchen and usable on a phone. They load in vis-2 with React 18 as well as with React 19.
+made for a tablet in the kitchen and usable on a phone. [Cookidoo](https://cookidoo.international) is the recipe service for the
+Thermomix. The widgets load in vis-2 with React 18 as well as with React 19.
 
 **This is an independent, unofficial open-source project. It is not affiliated with, endorsed, sponsored or supported by Vorwerk.** Vorwerk, Thermomix, Cookidoo and TM7 are trademarks of their respective owners. They are used here only to name the service and the appliances the widgets work with.
 
