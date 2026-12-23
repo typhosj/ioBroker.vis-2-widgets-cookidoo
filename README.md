@@ -11,7 +11,7 @@ Thermomix. The widgets load in vis-2 with React 18 as well as with React 19.
 ## Requirements
 
 - vis-2
-- The adapter cookidoo 0.2.0 or newer, with an instance that is logged in
+- The adapter cookidoo 0.3.0 or newer, with an instance that is logged in
 - When vis-2 runs as a user who is not an administrator: the right `sendto` for the user group (in the admin under
   "Users", the group's permissions). The group `user` does not have it by default. Without it the
   widgets show the data, but search, ingredients and all commands answer with an error.
@@ -29,11 +29,14 @@ colours are derived. The recipe dialog uses the colours and the font of the widg
   recipe opens it.
 - **Recipes**: search, your own recipes, and your collections. The search starts while you type, from three characters
   on; before that it shows six suggestions from Cookidoo. Each tab can be switched off.
+  In the collections tab you can create a collection, and rename or delete one of your own.
 - **Cooking state**: recipe, step, remaining time, temperatures and message of a Thermomix TM7. An attribute hides
   the widget while nothing is cooking.
 
 A tap on a recipe opens a dialog with picture, times and ingredients. From there you can plan it for a day, put its
-ingredients on the shopping list (an attribute hides this) or open its page in Cookidoo. The preparation steps are not shown; they are on
+ingredients on the shopping list (an attribute hides this) or open its page in Cookidoo. "Collections" shows your own collections with a tick where the
+recipe is in: a tap adds or removes it, and a new collection takes the recipe at once. To move a recipe, tick the new
+collection and untick the old one. This is for Cookidoo recipes only, not for your own. The preparation steps are not shown; they are on
 the appliance and in Cookidoo.
 
 When a widget says that an area is switched off, switch it on in the settings of the cookidoo instance.
@@ -61,6 +64,10 @@ internet access.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (typhosj) Collections: add recipes to your own collections, remove or move them; create, rename and delete collections. Needs cookidoo 0.3.0
 
 ### 0.1.1 (2026-12-23)
 

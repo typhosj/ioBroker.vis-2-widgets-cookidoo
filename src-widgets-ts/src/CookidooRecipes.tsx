@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { RxRenderWidgetProps, RxWidgetInfo } from '@iobroker/types-vis-2';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
 
+import { CollectionActions, NewCollection } from './Collections';
 import { Field } from './Field';
 import { t } from './i18n';
 import { Button, Kitchen, Notice, scroller, useCommands, useKitchen } from './Kitchen';
@@ -206,6 +207,13 @@ function CollectionsTab(props: TabProps): React.JSX.Element {
                     />
                     <strong style={{ overflowWrap: 'anywhere' }}>{collection.title}</strong>
                 </div>
+                {custom?.includes(collection) ? (
+                    <CollectionActions
+                        key={collection.id}
+                        collection={collection}
+                        onDeleted={() => setChosen('')}
+                    />
+                ) : null}
                 <div style={scroller}>
                     {collection.chapters.map((chapter, index) => (
                         <section key={index}>
@@ -228,8 +236,9 @@ function CollectionsTab(props: TabProps): React.JSX.Element {
     const loading = states[customId] === undefined && !editMode;
     return (
         <div style={scroller}>
+            <NewCollection />
             {loading ? <Notice>{t('loading')}</Notice> : null}
-            {!loading && !all.length ? <Notice>{t('noHits')}</Notice> : null}
+            {!loading && !all.length ? <Notice>{t('noCollections')}</Notice> : null}
             {all.map(entry => (
                 <button
                     key={entry.id}

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { CollectionPicker } from './Collections';
 import { Dialog } from './Dialog';
 import { Field } from './Field';
 import { t } from './i18n';
@@ -39,6 +40,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
     const [details, setDetails] = useState<RecipeDetails | null>(null);
     const [failed, setFailed] = useState(false);
     const [planning, setPlanning] = useState(false);
+    const [collecting, setCollecting] = useState(false);
     const [done, setDone] = useState('');
     const [day, setDay] = useState('');
     const today = localDay(Date.now());
@@ -118,6 +120,15 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                         {t('addToList')}
                     </Button>
                 )}
+                {/^r\d+$/.test(recipe.id) ? (
+                    <Button
+                        icon="collections"
+                        aria-expanded={collecting}
+                        onClick={() => setCollecting(!collecting)}
+                    >
+                        {t('tab_collections')}
+                    </Button>
+                ) : null}
                 {date ? (
                     <Button
                         icon="delete"
@@ -174,6 +185,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                     </div>
                 </div>
             ) : null}
+            {collecting ? <CollectionPicker recipe={recipe.id} /> : null}
             {error ? <Notice error>{error}</Notice> : null}
             {done ? <Notice>{done}</Notice> : null}
             {failed ? <Notice>{t('noDetails')}</Notice> : null}

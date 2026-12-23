@@ -83,7 +83,7 @@
     ],
     "globalDependencies": [
       {
-        "cookidoo": ">=0.2.0"
+        "cookidoo": ">=0.3.0"
       }
     ],
     "visWidgets": {
