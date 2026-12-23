@@ -1,20 +1,20 @@
 {
   "common": {
     "name": "vis-2-widgets-cookidoo",
-    "version": "0.0.1",
+    "version": "0.1.1",
     "news": {
-      "0.0.1": {
-        "en": "Initial version",
-        "de": "Erste Version",
-        "ru": "Первая версия",
-        "pt": "Versão inicial",
-        "nl": "Eerste versie",
-        "fr": "Version initiale",
-        "it": "Versione iniziale",
-        "es": "Versión inicial",
-        "pl": "Pierwsza wersja",
-        "uk": "Перша версія",
-        "zh-cn": "初始版本"
+      "0.1.1": {
+        "en": "Initial release: shopping list, week plan, recipes and cooking state",
+        "de": "Erste Version: Einkaufsliste, Wochenplan, Rezepte und Kochstatus",
+        "ru": "Первый выпуск: список покупок, план на неделю, рецепты и состояние приготовления",
+        "pt": "Versão inicial: lista de compras, plano semanal, receitas e estado da preparação",
+        "nl": "Eerste uitgave: boodschappenlijstje, weekplan, recepten en kookstatus",
+        "fr": "Première sortie : liste de courses, plan de la semaine, recettes et état de la cuisson",
+        "it": "Versione iniziale: lista della spesa, piano settimanale, ricette e stato della cottura",
+        "es": "Versión inicial: lista de compras, plan semanal, recetas y estado de cocción",
+        "pl": "Pierwsze wydanie: lista zakupów, plan tygodniowy, przepisy kulinarne i stan gotowania",
+        "uk": "Початковий випуск: список покупок, план тижня, рецепти та стан приготування",
+        "zh-cn": "首次发布：购物清单、周计划、食谱和烹饪状态"
       }
     },
     "titleLang": {

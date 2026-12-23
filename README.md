@@ -62,7 +62,7 @@ internet access.
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.1.1 (2026-12-23)
 
 - (typhosj) Initial release: shopping list, week plan, recipes and cooking state
 

@@ -1,6 +1,6 @@
 {
   "name": "iobroker.vis-2-widgets-cookidoo",
-  "version": "0.0.1",
+  "version": "0.1.1",
   "description": "vis-2 widgets for the cookidoo adapter: shopping list, week plan, recipes and live cooking state",
   "author": {
     "name": "typhosj",
