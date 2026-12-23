@@ -65,7 +65,7 @@ internet access.
     ### **WORK IN PROGRESS**
 -->
 
-### **WORK IN PROGRESS**
+### 0.2.0 (2026-12-23)
 
 - (typhosj) Collections: add recipes to your own collections, remove or move them; create, rename and delete collections. Needs cookidoo 0.3.0
 

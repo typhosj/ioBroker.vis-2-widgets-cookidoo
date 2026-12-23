@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "vis-2-widgets-cookidoo",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "news": {
+      "0.2.0": {
+        "en": "Add recipes to your own collections, remove or move them\nCreate, rename and delete collections\nNeeds the adapter cookidoo 0.3.0 or newer",
+        "de": "Rezepte zu eigenen Sammlungen hinzufügen, daraus entfernen oder verschieben\nSammlungen anlegen, umbenennen und löschen\nBenötigt den Adapter cookidoo ab Version 0.3.0",
+        "ru": "Добавление рецептов в собственные коллекции, их удаление и перемещение\nСоздание, переименование и удаление коллекций\nТребуется адаптер cookidoo версии 0.3.0 или новее",
+        "pt": "Adicionar receitas às suas próprias coleções, removê-las ou movê-las\nCriar, mudar o nome e eliminar coleções\nRequer o adaptador cookidoo 0.3.0 ou mais recente",
+        "nl": "Recepten aan eigen collecties toevoegen, eruit verwijderen of verplaatsen\nCollecties aanmaken, hernoemen en verwijderen\nVereist de adapter cookidoo 0.3.0 of nieuwer",
+        "fr": "Ajouter des recettes à vos propres collections, les retirer ou les déplacer\nCréer, renommer et supprimer des collections\nNécessite l’adaptateur cookidoo 0.3.0 ou plus récent",
+        "it": "Aggiungere ricette alle proprie raccolte, rimuoverle o spostarle\nCreare, rinominare ed eliminare raccolte\nRichiede l’adattatore cookidoo 0.3.0 o successivo",
+        "es": "Añadir recetas a sus propias colecciones, quitarlas o moverlas\nCrear, renombrar y eliminar colecciones\nRequiere el adaptador cookidoo 0.3.0 o posterior",
+        "pl": "Dodawanie przepisów do własnych kolekcji, usuwanie i przenoszenie ich\nTworzenie, zmiana nazwy i usuwanie kolekcji\nWymaga adaptera cookidoo w wersji 0.3.0 lub nowszej",
+        "uk": "Додавання рецептів до власних колекцій, їх видалення та переміщення\nСтворення, перейменування та видалення колекцій\nПотрібен адаптер cookidoo версії 0.3.0 або новішої",
+        "zh-cn": "将食谱添加到自己的合集、从中移除或移动\n创建、重命名和删除合集\n需要 cookidoo 适配器 0.3.0 或更高版本"
+      },
       "0.1.1": {
         "en": "Initial release: shopping list, week plan, recipes and cooking state",
         "de": "Erste Version: Einkaufsliste, Wochenplan, Rezepte und Kochstatus",
