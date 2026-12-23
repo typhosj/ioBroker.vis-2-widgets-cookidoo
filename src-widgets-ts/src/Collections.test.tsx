@@ -20,11 +20,7 @@ const submit = (field: Element | null): Promise<void> =>
         field?.closest('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
 
-/**
- * Opens the recipe of the list of own recipes and its collections.
- *
- * @param socket
- */
+// Opens the recipe of the list of own recipes and its collections.
 const openPicker = async (socket: FakeSocket): Promise<HTMLElement> => {
     const container = await mount(socket, <Recipes tabs={['own']} />);
     await settle(() => container.querySelector<HTMLElement>('button')?.click());
