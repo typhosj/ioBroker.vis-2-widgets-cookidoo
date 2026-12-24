@@ -16,6 +16,7 @@
     "vis_2_widgets_cookidoo_tabOwn": "Show my recipes",
     "vis_2_widgets_cookidoo_tabCollections": "Show collections",
     "vis_2_widgets_cookidoo_hideAddToList": "Hide \"Add to shopping list\" in the recipe",
+    "vis_2_widgets_cookidoo_hideLink": "Hide \"Open in Cookidoo\" in the recipe",
     "vis_2_widgets_cookidoo_colors": "Colours",
     "vis_2_widgets_cookidoo_colorBackground": "Background colour",
     "vis_2_widgets_cookidoo_colorText": "Text colour",

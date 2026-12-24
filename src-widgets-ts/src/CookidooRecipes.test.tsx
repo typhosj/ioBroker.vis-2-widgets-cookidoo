@@ -242,6 +242,26 @@ describe('RecipeDialog', () => {
         expect(dialog.querySelector('a')?.href).toBe('https://cookidoo.de/r1');
     });
 
+    it.each([
+        [true, 0],
+        [false, 1],
+        [undefined, 1],
+    ])('with hideLink %s shows %i links', async (hideLink, count) => {
+        const socket = fakeSocket({ 'recipes.json': OWN });
+        socket.answer = () => details;
+        const container = await mount(
+            socket,
+            <Recipes
+                tabs={['own']}
+                hideLink={hideLink}
+            />,
+        );
+        await settle(() => container.querySelector<HTMLButtonElement>('button:has(img)')?.click());
+        const dialog = document.querySelector('[role="dialog"]');
+        expect(dialog?.querySelectorAll('li')).toHaveLength(2);
+        expect(dialog?.querySelectorAll('a')).toHaveLength(count);
+    });
+
     it('keeps title and actions without details, and loads them after a reconnect', async () => {
         const socket = fakeSocket({ 'recipes.json': OWN });
         socket.answer = () => ({ ok: false, error: 'unknown command' });

@@ -33,9 +33,10 @@ export function columnsFor(width: number): number {
  * @param props Settings
  * @param props.hidePast Leave out the days before today
  * @param props.hideAddToList Do not offer the shopping list in the recipe dialog
+ * @param props.hideLink Do not offer the link to Cookidoo in the recipe dialog
  * @returns The plan
  */
-export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }): React.JSX.Element {
+export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean; hideLink?: boolean }): React.JSX.Element {
     const { socket, instance, language, look, editMode, epoch } = useKitchen();
     const id = `${instance}.calendar.week`;
     const state = useStates(socket, [id])[id];
@@ -137,6 +138,7 @@ export function WeekPlan(props: { hidePast: boolean; hideAddToList?: boolean }):
                     recipe={open.recipe}
                     date={open.date}
                     hideAddToList={props.hideAddToList}
+                    hideLink={props.hideLink}
                     onClose={() => setOpen(null)}
                 />
             ) : null}
@@ -150,7 +152,11 @@ const Base: typeof VisRxWidget<Record<string, unknown>> = window.visRxWidget;
 export default class CookidooWeekPlan extends Base {
     /** Attributes and name of the widget in the vis-2 editor. */
     static getWidgetInfo(): RxWidgetInfo {
-        return createInfo('tplVis2CookidooWeekPlan', [checkbox('hidePast', false), checkbox('hideAddToList', false)]);
+        return createInfo('tplVis2CookidooWeekPlan', [
+            checkbox('hidePast', false),
+            checkbox('hideAddToList', false),
+            checkbox('hideLink', false),
+        ]);
     }
 
     /** Instance access to the static widget info, which vis-2 calls. */
@@ -178,6 +184,7 @@ export default class CookidooWeekPlan extends Base {
                 <WeekPlan
                     hidePast={isOn(data.hidePast, false)}
                     hideAddToList={isOn(data.hideAddToList, false)}
+                    hideLink={isOn(data.hideLink, false)}
                 />
             </Kitchen>
         );

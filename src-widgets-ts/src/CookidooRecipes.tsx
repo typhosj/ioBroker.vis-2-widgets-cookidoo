@@ -278,9 +278,14 @@ const CONTENT = { search: SearchTab, own: OwnTab, collections: CollectionsTab };
  * @param props Settings
  * @param props.tabs The tabs that are switched on
  * @param props.hideAddToList Do not offer the shopping list in the recipe dialog
+ * @param props.hideLink Do not offer the link to Cookidoo in the recipe dialog
  * @returns The widget content
  */
-export function Recipes(props: { tabs: readonly Tab[]; hideAddToList?: boolean }): React.JSX.Element {
+export function Recipes(props: {
+    tabs: readonly Tab[];
+    hideAddToList?: boolean;
+    hideLink?: boolean;
+}): React.JSX.Element {
     const { editMode } = useKitchen();
     const [tab, setTab] = useState<Tab>('search');
     const [open, setOpen] = useState<Recipe | null>(null);
@@ -314,6 +319,7 @@ export function Recipes(props: { tabs: readonly Tab[]; hideAddToList?: boolean }
                 <RecipeDialog
                     recipe={open}
                     hideAddToList={props.hideAddToList}
+                    hideLink={props.hideLink}
                     onClose={() => setOpen(null)}
                 />
             ) : null}
@@ -332,6 +338,7 @@ export default class CookidooRecipes extends Base {
             checkbox('tabOwn', true),
             checkbox('tabCollections', true),
             checkbox('hideAddToList', false),
+            checkbox('hideLink', false),
         ]);
     }
 
@@ -360,6 +367,7 @@ export default class CookidooRecipes extends Base {
                 <Recipes
                     tabs={TABS.filter(tab => isOn(data[`tab${tab[0].toUpperCase()}${tab.slice(1)}`], true))}
                     hideAddToList={isOn(data.hideAddToList, false)}
+                    hideLink={isOn(data.hideLink, false)}
                 />
             </Kitchen>
         );

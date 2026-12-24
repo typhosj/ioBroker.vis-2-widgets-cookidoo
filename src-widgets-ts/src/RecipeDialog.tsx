@@ -23,6 +23,8 @@ export interface RecipeDialogProps {
     date?: string;
     /** Do not offer the shopping list. */
     hideAddToList?: boolean;
+    /** Do not offer the link to Cookidoo, for example on a kiosk tablet. */
+    hideLink?: boolean;
     /** Called to close it. */
     onClose: () => void;
 }
@@ -144,7 +146,7 @@ export function RecipeDialog(props: RecipeDialogProps): React.JSX.Element {
                         {t('removeFromPlan')}
                     </Button>
                 ) : null}
-                {details?.url ? (
+                {details?.url && !props.hideLink ? (
                     <a
                         href={details.url}
                         target="_blank"

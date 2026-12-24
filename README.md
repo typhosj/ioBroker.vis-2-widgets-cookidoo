@@ -34,7 +34,8 @@ colours are derived. The recipe dialog uses the colours and the font of the widg
   the widget while nothing is cooking.
 
 A tap on a recipe opens a dialog with picture, times and ingredients. From there you can plan it for a day, put its
-ingredients on the shopping list (an attribute hides this) or open its page in Cookidoo. "Collections" shows your own collections with a tick where the
+ingredients on the shopping list (an attribute hides this) or open its page in Cookidoo (an attribute
+hides the link, for example on a kiosk tablet). "Collections" shows your own collections with a tick where the
 recipe is in: a tap adds or removes it, and a new collection takes the recipe at once. To move a recipe, tick the new
 collection and untick the old one. This is for Cookidoo recipes only, not for your own. The preparation steps are not shown; they are on
 the appliance and in Cookidoo.
@@ -64,6 +65,10 @@ internet access.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+
+### **WORK IN PROGRESS**
+
+- (typhosj) Recipes and week plan: new option to hide the link "Open in Cookidoo" in the recipe, for example on a kiosk tablet
 
 ### 0.2.0 (2026-12-23)
 

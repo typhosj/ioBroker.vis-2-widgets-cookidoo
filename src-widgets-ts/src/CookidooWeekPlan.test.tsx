@@ -47,6 +47,26 @@ describe('WeekPlan', () => {
         expect(days(container)[0]).toBe('Wed, Dec 23');
     });
 
+    it.each([
+        [true, 0],
+        [false, 1],
+    ])('with hideLink %s shows %i links in the recipe', async (hideLink, count) => {
+        const socket = fakeSocket({ 'calendar.week': WEEK });
+        socket.answer = () => ({
+            ok: true,
+            recipe: { id: 'r1', title: 'Soup', url: 'https://cookidoo.de/r1', ingredients: [] },
+        });
+        const container = await mount(
+            socket,
+            <WeekPlan
+                hidePast={false}
+                hideLink={hideLink}
+            />,
+        );
+        await settle(() => container.querySelector<HTMLElement>('section button')?.click());
+        expect(document.querySelectorAll('[role="dialog"] a')).toHaveLength(count);
+    });
+
     it('removes a recipe from the day it was opened from and closes the dialog', async () => {
         const socket = fakeSocket({ 'calendar.week': WEEK });
         const container = await mount(socket, <WeekPlan hidePast={false} />);
