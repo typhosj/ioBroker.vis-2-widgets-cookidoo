@@ -2,6 +2,11 @@
 
 # ioBroker.vis-2-widgets-cookidoo
 
+> **This adapter is no longer maintained.** The widgets are part of
+> [ioBroker.cookidoo](https://github.com/typhosj/ioBroker.cookidoo) since version 0.4.0. Its README describes
+> [how to switch existing views](https://github.com/typhosj/ioBroker.cookidoo#switching-from-vis-2-widgets-cookidoo).
+> Please report problems [there](https://github.com/typhosj/ioBroker.cookidoo/issues).
+
 Four widgets for vis-2 that show the data of the [cookidoo](https://github.com/typhosj/ioBroker.cookidoo) adapter,
 made for a tablet in the kitchen and usable on a phone. [Cookidoo](https://cookidoo.international) is the recipe service for the
 Thermomix. The widgets load in vis-2 with React 18 as well as with React 19.
